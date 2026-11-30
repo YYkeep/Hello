@@ -1,0 +1,14 @@
+{
+  "title": "港台直播·118138",
+  "author": "AI生成",
+  "version": 1,
+  "type": "live",
+  "group": "AI生成",
+  "ua": "mobile",
+  "url": "https://hrtv.118138.xyz/tv_proxy.m3u",
+  "col_type": "text_2",
+  "find_rule": "js:\nvar html = fetch(MY_URL);\nif (!html || html.indexOf('#EXTM3U') < 0) {\n  setError('源获取失败:' + (html || '空'));\n  setResult([]);\n} else {\n  var lines = html.split(/\\r?\\n/);\n  var groups = {};\n  var order = [];\n  var gname = '未分组';\n  var cname = '';\n  for (var i = 0; i < lines.length; i++) {\n    var ln = lines[i].trim();\n    if (ln.indexOf('#EXTINF') === 0) {\n      var m = /group-title=\"([^\"]*)\"/.exec(ln);\n      gname = m ? m[1] : '未分组';\n      var c = ln.lastIndexOf(',');\n      cname = c >= 0 ? ln.substring(c + 1).trim() : '';\n    } else if (/^https?:\\/\\//.test(ln) && cname) {\n      if (!groups[gname]) { groups[gname] = []; order.push(gname); }\n      groups[gname].push({ title: cname, url: ln });\n      cname = '';\n    }\n  }\n  setItem('hk118_all', JSON.stringify(groups));\n  var cur = getMyVar('hk118_group');\n  if (!cur || order.indexOf(cur) < 0) cur = order[0] || '未分组';\n  var d = [];\n  for (var j = 0; j < order.length; j++) {\n    var g = order[j];\n    var t = (g === cur) ? '【' + g + '】' : g;\n    d.push({\n      title: t,\n      col_type: 'scroll_button',\n      url: $('#noLoading#').lazyRule(function(gg) { putMyVar('hk118_group', gg); refreshPage(false); return 'hiker://empty'; }, g)\n    });\n  }\n  var list = groups[cur] || [];\n  for (var k = 0; k < list.length; k++) {\n    d.push({\n      title: list[k].title,\n      url: list[k].url + '#isVideo=true#',\n      col_type: 'text_2',\n      desc: cur,\n      extra: { id: 'hk118|' + cur + '|' + list[k].title }\n    });\n  }\n  setResult(d);\n}",
+  "search_url": "hiker://empty",
+  "searchFind": "js:\nvar kw = (MY_KEYWORD || '').trim().toLowerCase();\nvar groups = JSON.parse(getItem('hk118_all') || '{}');\nvar d = [];\nfor (var g in groups) {\n  var arr = groups[g];\n  for (var i = 0; i < arr.length; i++) {\n    var ch = arr[i];\n    if (!kw || ch.title.toLowerCase().indexOf(kw) >= 0 || g.toLowerCase().indexOf(kw) >= 0) {\n      d.push({\n        title: ch.title,\n        url: ch.url + '#isVideo=true#',\n        col_type: 'text_2',\n        desc: g,\n        extra: { id: 'hk118|' + g + '|' + ch.title }\n      });\n    }\n  }\n}\nsetResult(d);",
+  "icon": "#ff6354ef"
+}
